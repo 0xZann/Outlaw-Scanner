@@ -35,6 +35,7 @@ export async function pools(kind: "trending" | "new", page = 1): Promise<Trendin
 }
 
 export function userLanguage(): string {
+  return "English";
   const l = (typeof navigator !== "undefined" ? navigator.language : "en").toLowerCase();
   if (l.startsWith("id")) return "Indonesian (casual)";
   if (l.startsWith("ms")) return "Malay";
