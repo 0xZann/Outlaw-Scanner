@@ -3,6 +3,7 @@ import { createPublicClient, getAddress, http, parseAbi } from "viem";
 import { base } from "viem/chains";
 import { analyze, quickGrade, type RawScan } from "./analyze.ts";
 import { normaliseImage } from "./images.ts";
+import { cached } from "./guard.ts";
 import type { Report, TrendingToken } from "./types.ts";
 
 export const CHAIN = { name: "Base", id: 8453, gecko: "base", dexscreener: "base", explorer: "https://basescan.org" };
@@ -54,6 +55,10 @@ export class ScanError extends Error {
 }
 
 export async function scanToken(input: string): Promise<Report> {
+  return cached(`scan:${input.trim().toLowerCase()}`, 60_000, () => scanTokenFresh(input));
+}
+
+async function scanTokenFresh(input: string): Promise<Report> {
   let address: `0x${string}`;
   try {
     address = getAddress(input.trim());
@@ -222,4 +227,26 @@ export async function searchTokens(q: string): Promise<SearchHit[]> {
     for (const h of hits) if (!h.imageUrl && onchain.has(h.address)) h.imageUrl = onchain.get(h.address);
   }
   return hits;
+}
+
+export type DeployedToken = { address: string; name: string; symbol: string; grade: string | null; createdAt: string | null };
+
+/** Other contracts created by the same wallet, with a quick GoPlus grade for each. */
+export async function deployerHistory(creator: string): Promise<DeployedToken[]> {
+  let addr: string;
+  try { addr = getAddress(creator).toLowerCase(); } catch { return []; }
+  return cached(`deployer:${addr}`, 10 * 60_000, async () => {
+    const data = await blockscout(`/addresses/${addr}/transactions?filter=from`);
+    const created = (data?.items ?? [])
+      .filter((t: any) => t?.created_contract?.hash)
+      .map((t: any) => ({ address: String(t.created_contract.hash).toLowerCase(), name: String(t.created_contract.name ?? ""), createdAt: t.timestamp ?? null }))
+      .slice(0, 15);
+    if (!created.length) return [];
+    const gp = await goplusTokens(created.map((c: any) => c.address), 600);
+    return created.map((c: any) => {
+      const g = gp?.[c.address];
+      const q = quickGrade(g);
+      return { address: c.address, name: String(g?.token_name || c.name || "Unknown"), symbol: String(g?.token_symbol || ""), grade: q ? q.grade : null, createdAt: c.createdAt };
+    });
+  });
 }

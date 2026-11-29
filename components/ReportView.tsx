@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Category, Finding, Report } from "@/lib/types.ts";
 import { usd } from "@/lib/analyze.ts";
-import { verdict as getVerdict, type Verdict } from "@/lib/client.ts";
+import { isWatched, toggleWatch, verdict as getVerdict, type Verdict } from "@/lib/client.ts";
+import PriceChart from "./PriceChart";
+import DeployerHistory from "./DeployerHistory";
 import Logo from "./Logo";
 import { Change, GRADE_COLOR, GradeBadge, TokenAvatar, price, short } from "./ui";
 
@@ -73,6 +75,8 @@ export default function ReportView({ report: r, onRescan }: { report: Report; on
   const [verdict, setVerdict] = useState<Verdict>();
   const [tab, setTab] = useState<Category | "all">("all");
   const [copied, setCopied] = useState<"addr" | "link" | null>(null);
+  const [watched, setWatched] = useState(false);
+  useEffect(() => setWatched(isWatched(r.address)), [r.address]);
 
   useEffect(() => {
     let live = true;
@@ -132,6 +136,7 @@ export default function ReportView({ report: r, onRescan }: { report: Report; on
           <p className="r-line">{GRADE_LINE[r.grade]}</p>
           <p className="muted small">{counts.critical + counts.bad} red flags · {counts.warn} warnings · {counts.good} passed</p>
           <div className="r-actions">
+            <button type="button" className={watched ? "watching" : ""} onClick={() => setWatched(toggleWatch(r))}>{watched ? "★ Watching" : "☆ Watch"}</button>
             <button type="button" onClick={onRescan}>Rescan</button>
             <button type="button" onClick={() => copy(location.href, "link")}>{copied === "link" ? "Link copied" : "Share report"}</button>
           </div>
@@ -142,6 +147,8 @@ export default function ReportView({ report: r, onRescan }: { report: Report; on
         <div className="v-who"><span className="v-mask" aria-hidden><Logo size={24} tone="dark" /></span><b>Outlaw&apos;s verdict</b><span className="muted small">{verdict?.source === "rules" ? "Automatic summary" : "AI summary of this report"}</span></div>
         {verdict ? <p className="type-in">{verdict.text}</p> : <p className="muted shimmer">Reading the fine print…</p>}
       </section>
+
+      <PriceChart pair={r.liquidity.pair} />
 
       <section className="facts">
         {[
@@ -223,6 +230,8 @@ export default function ReportView({ report: r, onRescan }: { report: Report; on
               <div><dt>DEX</dt><dd>{r.liquidity.dex ?? "–"}</dd></div>
             </dl>
           </section>
+
+          <DeployerHistory creator={r.creator.address} current={r.address} />
 
           <section className="panel sources rise" style={{ animationDelay: "820ms" }}>
             <h2>Data sources</h2>

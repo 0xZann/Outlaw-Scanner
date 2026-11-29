@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { ScanError, scanToken } from "@/lib/explorer.ts";
+import { limited } from "@/lib/guard.ts";
 
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
+  if (limited(req, "scan", 20)) return NextResponse.json({ error: "Too many scans from your connection. Try again in a minute." }, { status: 429 });
   const address = new URL(req.url).searchParams.get("address") ?? "";
   try {
     const report = await scanToken(address);

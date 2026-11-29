@@ -10,10 +10,13 @@
 | `/scan/[address]` | Full report: risk gauge, AI verdict, key facts, market data, categorized security checks, top holders, contract details, data-source status. Shareable URL. |
 | `/trending` | Trending pools on Base (GeckoTerminal) with real token logos and a quick GoPlus safety check per token. Sortable, filterable, auto-refresh every 60s, **Load more** up to 100 tokens |
 | `/new` | Newest pools on Base, same table |
+| `/watchlist` | Starred tokens, saved in the browser |
 | `/methodology` | Every scoring rule, data source, grade band and limitation |
 | `/faq` | Common questions |
 
 Token logos come from GeckoTerminal, then DexScreener, then the token contract itself: Clanker-launched tokens (Clanker v3.1+, including Bankr launches) store their logo on-chain in `imageUrl()`, which Outlaw reads over Base RPC (IPFS links go through a public gateway, override with `IPFS_GATEWAY`). Tokens with no logo anywhere get a unique pattern generated from their address.
+
+Reports also include a live DexScreener price chart, the deployer's other contracts with a quick grade each, a ☆ Watch button, and an auto-generated share image (Open Graph / X card) for every report link. API routes have a 60-second scan cache and per-IP rate limits.
 
 Also: 4.5-second intro animation (once per browser session, skippable), hamburger menu with recent scans on mobile and tablet, animated report, reduced-motion support.
 

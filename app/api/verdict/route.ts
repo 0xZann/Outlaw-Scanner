@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { VERDICT_SYSTEM, verdictPrompt } from "@/lib/agent.ts";
 import { ruleVerdict } from "@/lib/verdictRules.ts";
 import type { Report } from "@/lib/types.ts";
+import { limited } from "@/lib/guard.ts";
 
 export const runtime = "nodejs";
 
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
-  const ai = await geminiVerdict(report, language);
+  const ai = limited(req, "verdict", 15) ? null : await geminiVerdict(report, language);
   if (ai) return NextResponse.json({ verdict: ai, source: "ai" });
   return NextResponse.json({ verdict: ruleVerdict(report, language), source: "rules" });
 }

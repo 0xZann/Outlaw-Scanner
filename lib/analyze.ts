@@ -63,6 +63,7 @@ export const RULES: { category: Category; rule: string; points: string }[] = [
   { category: "holders", rule: "Fewer than 100 holders", points: "+5" },
   { category: "market", rule: "Pair younger than 1 hour / 24 hours", points: "+15 / +8" },
   { category: "data", rule: "Airdrop scam or impersonation flagged by GoPlus", points: "+50" },
+  { category: "data", rule: "Deployer previously launched honeypots", points: "+30" },
 ];
 
 export function analyze(raw: RawScan): Report {
@@ -241,6 +242,7 @@ export function analyze(raw: RawScan): Report {
   if (s.airdropScam) add("data", "airdrop", "critical", "Airdrop scam", "GoPlus flags this as an airdrop scam token.", 50);
   if (fake) add("data", "fake", "critical", "Impersonation", "GoPlus flags this as a fake version of another token.", 50);
   if (s.trusted) add("data", "trusted", "good", "On GoPlus trust list", "Listed as a known, established token.");
+  if (flag(g?.honeypot_with_same_creator)) add("data", "samecreator", "bad", "Deployer made honeypots before", "GoPlus links this token's creator to earlier honeypot tokens.", 30);
 
   // ---------- score ----------
   let score = Math.min(100, f.reduce((x, y) => x + y.points, 0));

@@ -77,3 +77,26 @@ export function saveRecent(r: Report) {
     window.dispatchEvent(new Event("outlaw:recent"));
   } catch { /* storage unavailable */ }
 }
+
+export type DeployedToken = { address: string; name: string; symbol: string; grade: string | null; createdAt: string | null };
+export async function deployer(address: string): Promise<DeployedToken[]> {
+  if (IS_PREVIEW) return [];
+  return (await json<{ items: DeployedToken[] }>(await fetch(`/api/deployer?address=${encodeURIComponent(address)}`))).items;
+}
+
+export type Watch = { address: string; symbol: string; name: string; imageUrl?: string; score: number; grade: Report["grade"]; at: number };
+const WATCH_KEY = "outlaw:watch";
+export function loadWatch(): Watch[] {
+  try { return JSON.parse(localStorage.getItem(WATCH_KEY) || "[]"); } catch { return []; }
+}
+export function isWatched(address: string) { return loadWatch().some((w) => w.address === address.toLowerCase()); }
+export function toggleWatch(r: Report): boolean {
+  const list = loadWatch();
+  const on = list.some((w) => w.address === r.address);
+  const next = on ? list.filter((w) => w.address !== r.address) : [{ address: r.address, symbol: r.token.symbol, name: r.token.name, imageUrl: r.token.imageUrl, score: r.score, grade: r.grade, at: Date.now() }, ...list].slice(0, 50);
+  try { localStorage.setItem(WATCH_KEY, JSON.stringify(next)); window.dispatchEvent(new Event("outlaw:watch")); } catch { /* ignore */ }
+  return !on;
+}
+export function removeWatch(address: string) {
+  try { localStorage.setItem(WATCH_KEY, JSON.stringify(loadWatch().filter((w) => w.address !== address))); window.dispatchEvent(new Event("outlaw:watch")); } catch { /* ignore */ }
+}

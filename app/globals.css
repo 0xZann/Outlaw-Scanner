@@ -300,6 +300,28 @@ h1, h2, h3 { line-height: 1.1; text-wrap: balance; margin: 0; letter-spacing: -.
 .sources li.ok i { background: var(--good); } .sources li.no i { background: #475569; } .sources li.no { color: var(--mute); }
 .disclaimer { color: var(--mute); font-size: 13px; margin: 2px 0 0; }
 
+/* chart, deployer, watchlist */
+.chart { padding: 0; overflow: hidden; }
+.chart-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.chart-head h2 { font-size: 17px; }
+.chart-head a { color: var(--sky); font-weight: 700; text-decoration: none; font-size: 13.5px; }
+.chart iframe { display: block; width: 100%; height: 460px; border: 0; background: #05070d; }
+.chart-ph { display: grid; place-items: center; height: 220px; }
+.deployer { padding: 20px; }
+.deployer h2 { font-size: 17px; margin-bottom: 8px; }
+.deployer ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.deployer li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.deployer li a { display: flex; gap: 8px; align-items: baseline; text-decoration: none; min-width: 0; }
+.deployer li a span { color: var(--mute); font-size: 12px; }
+.warn-text { color: #fca5a5; }
+.r-actions button.watching { border-color: var(--warn); color: #fcd34d; }
+.watch { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.watch li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 16px; }
+.watch .tok { flex: 1 1 220px; }
+.watch-actions { display: flex; gap: 8px; margin-left: auto; }
+.watch-actions button { min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel2); font-size: 13px; font-weight: 600; }
+@media (max-width: 640px) { .chart iframe { height: 380px; } }
+
 /* scan loader */
 .scan-loader { margin-top: 18px; padding: 28px; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 28px; align-items: center; }
 .big-radar { position: relative; width: 190px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: radial-gradient(circle, rgba(37, 99, 235, .14), transparent 70%); }
