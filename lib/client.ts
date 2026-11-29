@@ -34,15 +34,8 @@ export async function pools(kind: "trending" | "new", page = 1): Promise<Trendin
   return (await json<{ items: TrendingToken[] }>(await fetch(`/api/trending?kind=${kind}&page=${page}`, { cache: "no-store" }))).items;
 }
 
+/** The site is English-only, so verdicts are always written in English. */
 export function userLanguage(): string {
-  return "English";
-  const l = (typeof navigator !== "undefined" ? navigator.language : "en").toLowerCase();
-  if (l.startsWith("id")) return "Indonesian (casual)";
-  if (l.startsWith("ms")) return "Malay";
-  if (l.startsWith("es")) return "Spanish";
-  if (l.startsWith("pt")) return "Portuguese";
-  if (l.startsWith("vi")) return "Vietnamese";
-  if (l.startsWith("tr")) return "Turkish";
   return "English";
 }
 

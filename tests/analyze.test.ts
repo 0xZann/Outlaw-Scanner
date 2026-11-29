@@ -72,3 +72,15 @@ test("rule verdict: English and Indonesian", async () => {
   const hp = ruleVerdict(analyze({ ...SAMPLE_RAW, honeypot: { simulationSuccess: true, honeypotResult: { isHoneypot: true }, simulationResult: { buyTax: 0, sellTax: 100 } } }), "English");
   assert.match(hp, /^Honeypot detected/);
 });
+
+test("on-chain image normalising", async () => {
+  const { normaliseImage } = await import("../lib/images.ts");
+  assert.equal(normaliseImage("ipfs://bafkreiabc"), "https://ipfs.io/ipfs/bafkreiabc");
+  assert.equal(normaliseImage("ipfs://ipfs/QmX"), "https://ipfs.io/ipfs/QmX");
+  assert.equal(normaliseImage("https://img.example/a.png"), "https://img.example/a.png");
+  assert.equal(normaliseImage("http://img.example/a.png"), "https://img.example/a.png");
+  assert.equal(normaliseImage("QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG"), "https://ipfs.io/ipfs/QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG");
+  assert.equal(normaliseImage(""), undefined);
+  assert.equal(normaliseImage("javascript:alert(1)"), undefined);
+  assert.equal(normaliseImage(42), undefined);
+});

@@ -13,7 +13,7 @@
 | `/methodology` | Every scoring rule, data source, grade band and limitation |
 | `/faq` | Common questions |
 
-Token logos come from GeckoTerminal, with DexScreener as a fallback; tokens with no logo anywhere get a unique pattern generated from their address.
+Token logos come from GeckoTerminal, then DexScreener, then the token contract itself: Clanker-launched tokens (Clanker v3.1+, including Bankr launches) store their logo on-chain in `imageUrl()`, which Outlaw reads over Base RPC (IPFS links go through a public gateway, override with `IPFS_GATEWAY`). Tokens with no logo anywhere get a unique pattern generated from their address.
 
 Also: 4.5-second intro animation (once per browser session, skippable), hamburger menu with recent scans on mobile and tablet, animated report, reduced-motion support.
 
@@ -58,6 +58,8 @@ npm test         # scoring tests
 |---|---|
 | `GEMINI_API_KEY` | Free Google Gemini key for AI verdicts. Without it, the rule-based verdict is used. |
 | `GEMINI_MODEL` | Gemini model ID, default `gemini-flash-latest` |
+| `RPC_URL` | Custom Base RPC (default: public Base RPC) |
+| `IPFS_GATEWAY` | IPFS gateway for on-chain logos, default `https://ipfs.io/ipfs/` |
 | `GOPLUS_ACCESS_TOKEN`, `HONEYPOT_API_KEY`, `BLOCKSCOUT_API_KEY` | Higher rate limits for public traffic |
 
 ## Project structure

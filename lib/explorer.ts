@@ -1,6 +1,8 @@
 import "server-only";
-import { getAddress } from "viem";
+import { createPublicClient, getAddress, http, parseAbi } from "viem";
+import { base } from "viem/chains";
 import { analyze, quickGrade, type RawScan } from "./analyze.ts";
+import { normaliseImage } from "./images.ts";
 import type { Report, TrendingToken } from "./types.ts";
 
 export const CHAIN = { name: "Base", id: 8453, gecko: "base", dexscreener: "base", explorer: "https://basescan.org" };
@@ -95,11 +97,38 @@ export async function scanToken(input: string): Promise<Report> {
     creationTime,
     pairs,
   };
-  return analyze(raw);
+  const report = analyze(raw);
+  if (!report.token.imageUrl) {
+    const fromGecko = await getJson(`${GECKO}/api/v2/networks/${CHAIN.gecko}/tokens/${lowerAddr}`, { revalidate: 600, timeout: 5000 });
+    const gImg = fromGecko?.data?.attributes?.image_url;
+    if (goodImg(gImg)) report.token.imageUrl = gImg;
+    else report.token.imageUrl = (await clankerImages([lowerAddr])).get(lowerAddr);
+  }
+  return report;
 }
 
 /** Trending or newest pools on Base from GeckoTerminal, with a quick GoPlus grade per token. */
 const goodImg = (u: unknown): u is string => typeof u === "string" && u.startsWith("https://") && !/missing/i.test(u);
+
+const rpc = createPublicClient({ chain: base, transport: http(process.env.RPC_URL || undefined, { batch: true, timeout: 8000 }) });
+const IMAGE_ABI = parseAbi(["function imageUrl() view returns (string)"]);
+
+/** Reads imageUrl() from Clanker-launched tokens (Clanker v3.1+, which includes Bankr launches). */
+async function clankerImages(addresses: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  await Promise.all(
+    addresses.slice(0, 40).map(async (a) => {
+      try {
+        const v = await rpc.readContract({ address: a as `0x${string}`, abi: IMAGE_ABI, functionName: "imageUrl" });
+        const img = normaliseImage(v);
+        if (img) out.set(a.toLowerCase(), img);
+      } catch {
+        /* not a Clanker token, or RPC unavailable */
+      }
+    }),
+  );
+  return out;
+}
 
 /** Fills missing logos from DexScreener (up to 30 addresses per request). */
 async function fillLogos(rows: TrendingToken[]) {
@@ -113,6 +142,11 @@ async function fillLogos(rows: TrendingToken[]) {
       if (p.chainId === CHAIN.dexscreener && goodImg(p.info?.imageUrl) && !imgs.has(a)) imgs.set(a, p.info.imageUrl);
     }
     for (const r of rows) if (!r.imageUrl && imgs.has(r.address)) r.imageUrl = imgs.get(r.address);
+  }
+  const still = rows.filter((r) => !r.imageUrl).map((r) => r.address);
+  if (still.length) {
+    const onchain = await clankerImages(still);
+    for (const r of rows) if (!r.imageUrl && onchain.has(r.address)) r.imageUrl = onchain.get(r.address);
   }
 }
 
@@ -181,5 +215,11 @@ export async function searchTokens(q: string): Promise<SearchHit[]> {
       });
     }
   }
-  return [...best.values()].sort((a, b) => (b.liquidity ?? 0) - (a.liquidity ?? 0)).slice(0, 8);
+  const hits = [...best.values()].sort((a, b) => (b.liquidity ?? 0) - (a.liquidity ?? 0)).slice(0, 8);
+  const missing = hits.filter((h) => !h.imageUrl).map((h) => h.address);
+  if (missing.length) {
+    const onchain = await clankerImages(missing);
+    for (const h of hits) if (!h.imageUrl && onchain.has(h.address)) h.imageUrl = onchain.get(h.address);
+  }
+  return hits;
 }
