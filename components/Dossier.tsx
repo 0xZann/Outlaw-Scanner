@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import PriceChart from "./PriceChart";
+import ScoreHistory from "./ScoreHistory";
 import { usd } from "./RhTable";
 import { Change, GRADE_COLOR, price, short, TokenAvatar } from "./ui";
 import { isWatched, toggleWatch } from "@/lib/client.ts";
@@ -59,6 +60,8 @@ export default function Dossier({ r, onRescan }: { r: Research; onRescan?: () =>
         <div><span>Pool spread</span><b className="mono">{m.spreadPct === null ? "–" : `${m.spreadPct.toFixed(2)}%`}</b><small>max price gap</small></div>
         <div><span>Holders</span><b className="mono">{c.holders?.toLocaleString("en-US") ?? "–"}</b><small>{c.top10Pct === null ? "top 10 unknown" : `top 10 hold ${c.top10Pct.toFixed(1)}%`}</small></div>
       </div>
+
+      {r.historyEnabled && <ScoreHistory points={r.history ?? []} />}
 
       {top?.pair && top.pair.startsWith("0x") && top.pair.length === 42 && <PriceChart pair={top.pair} chain="robinhood" />}
 

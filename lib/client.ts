@@ -62,3 +62,9 @@ export function toggleWatch(r: Research): boolean {
   return !on;
 }
 export const removeWatch = (address: string) => store(WATCH, load(WATCH).filter((w) => w.address !== address), "outlaw:watch");
+
+export type FakeRow = RhRow & { reason: "name" | "ticker"; imitates: string; creator: string | null; firstSeen: number | null };
+export async function rhFakes(): Promise<{ items: FakeRow[]; counts: { recent: number; total: number } | null }> {
+  if (IS_PREVIEW) return { items: [], counts: null };
+  return json(await fetch("/api/robinhood/fakes", { cache: "no-store" }));
+}

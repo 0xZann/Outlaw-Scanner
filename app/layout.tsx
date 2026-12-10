@@ -6,9 +6,19 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import "./globals.css";
 
+const SITE = process.env.SITE_URL || "https://outlawscanner.xyz";
+const DESCRIPTION = "An AI research agent for Robinhood Chain. Check any Stock Token or meme for impersonation, liquidity, whales and contract risk before you trade. Free, no wallet needed.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: { default: "Outlaw - Token Intelligence for Robinhood Chain", template: "%s · Outlaw" },
-  description: "An on-chain research agent for Robinhood Chain. Check any Stock Token or meme for impersonation, liquidity, whales and contract risk before you trade. No wallet needed.",
+  description: DESCRIPTION,
+  applicationName: "Outlaw",
+  keywords: ["Robinhood Chain", "Robinhood Stock Tokens", "tokenized stocks", "token scanner", "rug checker", "honeypot checker", "fake token checker", "TSLA token", "NVDA token", "crypto research agent"],
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: "Outlaw", title: "Outlaw - Token Intelligence for Robinhood Chain", description: DESCRIPTION, url: "/" },
+  twitter: { card: "summary_large_image", site: "@tryoutlaw", creator: "@tryoutlaw", title: "Outlaw - Token Intelligence for Robinhood Chain", description: DESCRIPTION },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#040806" };

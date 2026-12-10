@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { parseBrief, research, ResearchError, RESEARCH_SYSTEM, ruleBrief } from "@/lib/robinhood.ts";
 import { limited } from "@/lib/guard.ts";
 import type { Research } from "@/lib/robinhoodData.ts";
+import { getHistory, recordFake, recordPoint, storeEnabled } from "@/lib/store.ts";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -48,8 +49,15 @@ export async function GET(req: Request) {
   if (limited(req, "rh-research", 15)) return NextResponse.json({ error: "Too many requests. Wait a minute." }, { status: 429 });
   try {
     const dossier = await research(q);
-    const ai = limited(req, "rh-brief", 10) ? null : await geminiBrief(dossier);
-    const out: Research = { ...dossier, brief: ai ?? ruleBrief(dossier), briefSource: ai ? "ai" : "rules" };
+    // Save this observation (at most one per 30 min per token) and read the history back, alongside the brief.
+    const point = { t: Date.now(), s: dossier.score, l: dossier.market.liquidity, h: dossier.contract.holders, p: dossier.market.priceUsd };
+    const [ai, history] = await Promise.all([
+      limited(req, "rh-brief", 10) ? Promise.resolve(null) : geminiBrief(dossier),
+      storeEnabled
+        ? Promise.all([recordPoint(dossier.address, point), dossier.official === false ? recordFake(dossier.address) : null]).then(() => getHistory(dossier.address))
+        : Promise.resolve(undefined),
+    ]);
+    const out: Research = { ...dossier, brief: ai ?? ruleBrief(dossier), briefSource: ai ? "ai" : "rules", history, historyEnabled: storeEnabled };
     return NextResponse.json(out);
   } catch (e) {
     if (e instanceof ResearchError) return NextResponse.json({ error: e.message }, { status: e.status });

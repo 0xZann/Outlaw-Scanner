@@ -172,7 +172,11 @@ export function listTokens(): Promise<RhRow[]> {
 let officialCreator: Promise<string | null> | null = null;
 /** The deployer of a known Stock Token, used to recognise official ones not in the static list. */
 function stockDeployer(): Promise<string | null> {
-  officialCreator ??= blockscout(`/addresses/${STOCKS[0].address}`).then((a) => (a?.creator_address_hash ? String(a.creator_address_hash).toLowerCase() : null));
+  officialCreator ??= blockscout(`/addresses/${STOCKS[0].address}`).then((a) => {
+    const c = a?.creator_address_hash ? String(a.creator_address_hash).toLowerCase() : null;
+    if (!c) officialCreator = null; // retry next time instead of caching a failure
+    return c;
+  });
   return officialCreator;
 }
 
@@ -300,4 +304,35 @@ export async function searchTokens(q: string): Promise<Hit[]> {
   const hits: Hit[] = rows.map((r) => ({ address: r.address, name: r.stock ? r.stock.company : r.name, symbol: r.stock ? r.stock.ticker : r.symbol, liquidity: r.liquidity, imageUrl: r.imageUrl, stock: r.stock?.ticker }));
   if (stock && !hits.some((h) => h.address === stock.address)) hits.unshift({ address: stock.address, name: stock.company, symbol: stock.ticker, liquidity: null, stock: stock.ticker, imageUrl: stockLogo(stock.ticker) });
   return hits;
+}
+
+export type Fake = RhRow & { reason: "name" | "ticker"; imitates: string; creator: string | null; firstSeen: number | null };
+const TICKERS = new Set(STOCKS.map((x) => x.ticker));
+
+/**
+ * Live impostor sweep: tokens on Robinhood Chain that use Robinhood's Stock Token naming or copy a
+ * Stock Token ticker, but were not deployed by Robinhood's Stock Token deployer.
+ */
+export function listFakes(): Promise<Fake[]> {
+  return cached("rh:fakes", 5 * 60_000, async () => {
+    const queries = ["Robinhood Token", "Tokenized Stock", "Robinhood", ...STOCKS.slice(0, 10).map((x) => x.ticker)];
+    const pairs = (await Promise.all(queries.map(searchPairs))).flat();
+    const candidates = rowsFromPairs(pairs)
+      .filter((r) => !r.stock && (isStockName(r.name) || TICKERS.has(r.symbol.replace(/^\$/, "").toUpperCase())))
+      .sort((a, b) => (b.liquidity ?? 0) - (a.liquidity ?? 0))
+      .slice(0, 25);
+    if (!candidates.length) return [];
+    const official = await stockDeployer();
+    const creators = await Promise.all(candidates.map((c) => blockscout(`/addresses/${c.address}`).then((a) => (a?.creator_address_hash ? String(a.creator_address_hash).toLowerCase() : null))));
+    const out: Fake[] = [];
+    candidates.forEach((c, i) => {
+      const creator = creators[i];
+      if (official && creator && creator === official) return; // a real Stock Token we don't list yet
+      const claimsName = isStockName(c.name);
+      const sym = c.symbol.replace(/^\$/, "").toUpperCase();
+      const target = STOCKS.find((x) => x.ticker === sym) ?? STOCKS.find((x) => c.name.toLowerCase().includes(x.company.toLowerCase().split(" ")[0]));
+      out.push({ ...c, imageUrl: dexLogo(c.address), reason: claimsName ? "name" : "ticker", imitates: target ? `${target.company} (${target.ticker})` : "a Robinhood Stock Token", creator, firstSeen: null });
+    });
+    return out;
+  });
 }

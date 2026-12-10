@@ -80,7 +80,12 @@ export type Research = {
   steps: AgentStep[];
   links: { explorer: string; dexscreener: string };
   generatedAt: string;
+  /** Stored observations, oldest first (only when a database is configured). */
+  history?: HistoryPoint[];
+  historyEnabled?: boolean;
 };
+
+export type HistoryPoint = { t: number; s: number; l: number | null; h: number | null; p: number | null };
 
 export const findStock = (q: string) => {
   const s = q.trim().replace(/^\$/, "").toUpperCase();

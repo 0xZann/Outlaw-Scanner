@@ -11,6 +11,7 @@
 | `/trending` | Tokens on Robinhood Chain ranked by 24h volume (DexScreener), auto-refresh every 60s |
 | `/new` | Newest pools |
 | `/stocks` | Robinhood Stock Tokens with live on-chain liquidity |
+| `/fakes` | Live impostor sweep: tokens copying Stock Token names or tickers that Robinhood did not deploy |
 | `/watchlist` | Starred tokens, saved in the browser |
 | `/methodology`, `/faq` | Rules, sources, limitations |
 
@@ -52,6 +53,9 @@ npm test         # scoring tests
 | `RH_RPC_URL` | Your own Robinhood Chain RPC (e.g. Alchemy). Defaults to the public, rate-limited RPC. |
 | `BLOCKSCOUT_API_KEY` | Higher Blockscout limits via api.blockscout.com |
 | `RH_BLOCKSCOUT_URL` | Override the Blockscout instance |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis (Vercel Storage → Upstash). Turns on score history and the all-time "fakes caught" count. Set automatically when you connect the database in Vercel. |
+| `CRON_SECRET` | Optional. Protects the daily snapshot job (`/api/cron/snapshot`, scheduled in `vercel.json`). |
+| `SITE_URL` | Defaults to `https://outlawscanner.xyz`; used for the sitemap and share cards. |
 
 ## License
 
