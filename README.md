@@ -1,4 +1,4 @@
-# Outlaw: token intelligence for Robinhood Chain
+# Outlaw - Token Intelligence for Robinhood Chain
 
 **Scan it before you ape it.** Outlaw's research agent checks any token on Robinhood Chain (chain 4663), from official Robinhood Stock Tokens to fresh memes, scores it from 0 to 100 and writes a plain-language brief. No wallet needed.
 

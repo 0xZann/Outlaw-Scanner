@@ -7,7 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Outlaw: token intelligence for Robinhood Chain", template: "%s · Outlaw" },
+  title: { default: "Outlaw - Token Intelligence for Robinhood Chain", template: "%s · Outlaw" },
   description: "An on-chain research agent for Robinhood Chain. Check any Stock Token or meme for impersonation, liquidity, whales and contract risk before you trade. No wallet needed.",
 };
 
