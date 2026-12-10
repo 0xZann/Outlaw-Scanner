@@ -18,15 +18,25 @@ async function geminiBrief(dossier: Omit<Research, "brief" | "briefSource">): Pr
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: RESEARCH_SYSTEM }] },
         contents: [{ role: "user", parts: [{ text: `Dossier:\n${JSON.stringify(facts)}` }] }],
-        generationConfig: { temperature: 0.5, maxOutputTokens: 500 },
+        // Newer Gemini models spend output tokens on "thinking" first, so leave plenty of room for the answer.
+        generationConfig: { temperature: 0.5, maxOutputTokens: 4096 },
       }),
       signal: AbortSignal.timeout(15000),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.error("Gemini brief failed", res.status, (await res.text()).slice(0, 300));
+      return null;
+    }
     const data = await res.json();
-    const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("");
-    return parseBrief(text);
-  } catch {
+    const parts: { text?: string; thought?: boolean }[] = data?.candidates?.[0]?.content?.parts ?? [];
+    const text = parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("").trim();
+    const parsed = parseBrief(text);
+    if (parsed) return parsed;
+    if (text.length > 40) return [{ label: "Brief", text: text.replace(/[*#_`]/g, "").replace(/\s+/g, " ").slice(0, 900) }];
+    console.error("Gemini brief unusable", data?.candidates?.[0]?.finishReason, text.slice(0, 200));
+    return null;
+  } catch (e) {
+    console.error("Gemini brief error", e);
     return null;
   }
 }
