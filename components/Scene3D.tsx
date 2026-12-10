@@ -19,7 +19,7 @@ const hex = (cx: number, cy: number, r: number): [number, number][] =>
 
 type Framing = { x: number; y: number; z: number; scale: number; dim: number };
 const HERO: Framing = { x: 2.7, y: 0.25, z: 0, scale: 1, dim: 1 };
-const HERO_MOBILE: Framing = { x: 0.4, y: 2.9, z: -4, scale: 0.75, dim: 0.7 };
+const HERO_MOBILE: Framing = { x: 0.5, y: 3.4, z: -5, scale: 0.7, dim: 0.7 };
 const AMBIENT: Framing = { x: 7.2, y: -2.2, z: -7, scale: 0.9, dim: 0.45 };
 const AMBIENT_MOBILE: Framing = { x: 2.6, y: -4.6, z: -9, scale: 0.8, dim: 0.35 };
 
@@ -70,9 +70,9 @@ export default function Scene3D() {
       const shardShape = new THREE.Shape(hex(57.2, 14.4, 4.8).map(toV));
       const ext = (depth: number, bevel: number) => ({ depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 1 });
 
-      const ringMat = new THREE.MeshPhysicalMaterial({ color: 0x16c463, emissive: 0x0b7a3b, emissiveIntensity: 0.45, metalness: 0.35, roughness: 0.38, envMapIntensity: 0.3 });
-      const coreMat = new THREE.MeshPhysicalMaterial({ color: 0xe9fff1, emissive: 0x9dffc4, emissiveIntensity: 0.55, metalness: 0.1, roughness: 0.18, clearcoat: 1 });
-      const shardMat = new THREE.MeshPhysicalMaterial({ color: 0x39ff88, emissive: 0x13c05f, emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.25 });
+      const ringMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.72, metalness: 0.05, roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.3, envMapIntensity: 0.3 });
+      const coreMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.4, metalness: 0.1, roughness: 0.18, clearcoat: 1 });
+      const shardMat = new THREE.MeshPhysicalMaterial({ color: 0x39ff88, emissive: 0x39ff88, emissiveIntensity: 0.9, metalness: 0.2, roughness: 0.3 });
 
       const ringGeo = new THREE.ExtrudeGeometry(ringShape, ext(0.55, 0.06));
       ringGeo.translate(0, 0, -0.275);
@@ -89,7 +89,7 @@ export default function Scene3D() {
       const core = new THREE.Mesh(coreGeo, coreMat);
       const shard = new THREE.Mesh(shardGeo, shardMat);
       shard.position.set(sc.x, sc.y, 0);
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(ringGeo, 30), new THREE.LineBasicMaterial({ color: 0x9fffc6, transparent: true, opacity: 0.35 }));
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(ringGeo, 30), new THREE.LineBasicMaterial({ color: 0x39ff88, transparent: true, opacity: 0.5 }));
       mark.add(ring, core, shard, edges);
       scene.add(mark);
 
@@ -173,7 +173,7 @@ export default function Scene3D() {
         shard.position.y = sc.y + 0.1 + Math.cos(t * 1.1) * 0.06;
         shard.rotation.z = t * 0.6;
         ringMat.envMapIntensity = 0.3 * cur.dim;
-        coreMat.emissiveIntensity = 0.55 * cur.dim;
+        coreMat.emissiveIntensity = 0.4 * cur.dim;
         fieldMat.opacity = 0.25 + 0.45 * cur.dim;
 
         seeds.forEach((sd, i) => {
