@@ -29,7 +29,7 @@ async function getJson<T = any>(url: string, init: { headers?: Record<string, st
 const blockscout = (path: string) => {
   const key = process.env.BLOCKSCOUT_API_KEY;
   return key
-    ? getJson(`https://api.blockscout.com/${RH.id}/api/v2${path}`, { headers: { Authorization: `Bearer ${key}` } })
+    ? getJson(`https://api.blockscout.com/${RH.id}/api/v2${path}${path.includes("?") ? "&" : "?"}apikey=${encodeURIComponent(key)}`)
     : getJson(`${BLOCKSCOUT}/api/v2${path}`);
 };
 
