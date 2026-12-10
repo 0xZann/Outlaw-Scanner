@@ -9,7 +9,8 @@ export const maxDuration = 30;
 async function geminiBrief(dossier: Omit<Research, "brief" | "briefSource">): Promise<Research["brief"] | null> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
-  const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
+  // Flash-Lite answers in a second or two without a long thinking phase, which keeps the agent snappy.
+  const model = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
   const { steps: _s, links: _l, ...facts } = dossier;
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
@@ -19,9 +20,9 @@ async function geminiBrief(dossier: Omit<Research, "brief" | "briefSource">): Pr
         systemInstruction: { parts: [{ text: RESEARCH_SYSTEM }] },
         contents: [{ role: "user", parts: [{ text: `Dossier:\n${JSON.stringify(facts)}` }] }],
         // Newer Gemini models spend output tokens on "thinking" first, so leave plenty of room for the answer.
-        generationConfig: { temperature: 0.5, maxOutputTokens: 4096 },
+        generationConfig: { temperature: 0.5, maxOutputTokens: 1024 },
       }),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(9000),
     });
     if (!res.ok) {
       console.error("Gemini brief failed", res.status, (await res.text()).slice(0, 300));

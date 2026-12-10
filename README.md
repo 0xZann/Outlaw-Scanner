@@ -48,7 +48,7 @@ npm test         # scoring tests
 | Name | Purpose |
 |---|---|
 | `GEMINI_API_KEY` | Free Gemini key for AI-written briefs. Without it, briefs are rule-based. |
-| `GEMINI_MODEL` | Defaults to `gemini-flash-latest` |
+| `GEMINI_MODEL` | Defaults to `gemini-flash-lite-latest` |
 | `RH_RPC_URL` | Your own Robinhood Chain RPC (e.g. Alchemy). Defaults to the public, rate-limited RPC. |
 | `BLOCKSCOUT_API_KEY` | Higher Blockscout limits via api.blockscout.com |
 | `RH_BLOCKSCOUT_URL` | Override the Blockscout instance |
