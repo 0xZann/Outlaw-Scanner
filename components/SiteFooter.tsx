@@ -3,12 +3,10 @@ import Logo from "./Logo";
 import { NAV } from "@/lib/nav.ts";
 
 const SOURCES = [
-  { label: "GoPlus Security", url: "https://gopluslabs.io" },
-  { label: "Honeypot.is", url: "https://honeypot.is" },
-  { label: "DexScreener", url: "https://dexscreener.com" },
-  { label: "GeckoTerminal", url: "https://www.geckoterminal.com" },
-  { label: "Blockscout", url: "https://base.blockscout.com" },
-];
+  { label: "Robinhood Chain docs", url: "https://docs.robinhood.com/chain/" },
+  { label: "Blockscout", url: "https://robinhoodchain.blockscout.com" },
+  { label: "DexScreener", url: "https://dexscreener.com/robinhood" },
+]
 
 export default function SiteFooter() {
   return (
@@ -16,7 +14,7 @@ export default function SiteFooter() {
       <div className="foot-grid">
         <div>
           <div className="brand"><Logo size={30} /><span>Outlaw</span></div>
-          <p className="muted">Token intelligence for Base. Scan any token for honeypots, taxes, admin powers, locked liquidity and whale wallets before you buy.</p>
+          <p className="muted">Token intelligence for Robinhood Chain. An on-chain research agent for Stock Tokens and memes. Check it before you trade.</p>
         </div>
         <div>
           <h4>Product</h4>

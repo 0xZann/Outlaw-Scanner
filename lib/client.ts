@@ -1,13 +1,12 @@
 "use client";
 
-import { VERDICT_SYSTEM, verdictPrompt } from "./agent.ts";
-import { sampleReport, sampleTrending } from "./sample.ts";
-import { ruleVerdict } from "./verdictRules.ts";
-import type { Report, TrendingToken } from "./types.ts";
+import type { Grade, Research, RhRow } from "./robinhoodData.ts";
+import { rhSampleResearch, rhSampleRows } from "./robinhoodSample.ts";
 
-export type Hit = { address: string; name: string; symbol: string; liquidity: number | null; imageUrl?: string };
+export type Hit = { address: string; name: string; symbol: string; liquidity: number | null; imageUrl?: string; stock?: string };
+export type ListKind = "stocks" | "tokens" | "new";
 
-/** True only in the hosted preview build: no server, so data is sample data and the verdict uses the viewer's built-in AI, falling back to the rule-based verdict. */
+/** True only in the hosted preview build (no server): data is sample data. */
 export const IS_PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === "1";
 export const isAddress = (s: string) => /^0x[0-9a-fA-F]{40}$/.test(s.trim());
 
@@ -18,85 +17,48 @@ async function json<T>(res: Response): Promise<T> {
 }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function scan(address: string): Promise<Report> {
-  if (IS_PREVIEW) { await wait(2600); return sampleReport(); }
-  return json<Report>(await fetch(`/api/scan?address=${encodeURIComponent(address.trim())}`));
+export async function rhList(kind: ListKind): Promise<RhRow[]> {
+  if (IS_PREVIEW) {
+    await wait(500);
+    const rows = rhSampleRows(kind === "stocks" ? "stocks" : "tokens");
+    return kind === "new" ? rows.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)) : rows;
+  }
+  return (await json<{ items: RhRow[] }>(await fetch(`/api/robinhood/list?kind=${kind}`, { cache: "no-store" }))).items;
+}
+
+export async function rhResearch(q: string): Promise<Research> {
+  if (IS_PREVIEW) { await wait(2400); return rhSampleResearch(q); }
+  return json<Research>(await fetch(`/api/robinhood/research?q=${encodeURIComponent(q.trim())}`, { cache: "no-store" }));
 }
 
 export async function search(q: string): Promise<Hit[]> {
   if (IS_PREVIEW) return [];
-  return (await json<{ items: Hit[] }>(await fetch(`/api/search?q=${encodeURIComponent(q)}`))).items;
+  return (await json<{ items: Hit[] }>(await fetch(`/api/robinhood/search?q=${encodeURIComponent(q)}`))).items;
 }
 
-export const MAX_PAGES = 5;
-export async function pools(kind: "trending" | "new", page = 1): Promise<TrendingToken[]> {
-  if (IS_PREVIEW) { await wait(500); return page === 1 ? sampleTrending(kind) : []; }
-  return (await json<{ items: TrendingToken[] }>(await fetch(`/api/trending?kind=${kind}&page=${page}`, { cache: "no-store" }))).items;
+/** Where a token's dossier lives: stocks by ticker, everything else by address. */
+export const scanHref = (r: { address: string; stock?: { ticker: string } | string }) =>
+  `/scan/${typeof r.stock === "string" ? r.stock : r.stock ? r.stock.ticker : r.address.toLowerCase()}`;
+
+export type Saved = { address: string; key: string; symbol: string; name: string; imageUrl?: string; score: number; grade: Grade; at: number };
+const toSaved = (r: Research): Saved => ({ address: r.address, key: r.stock?.ticker ?? r.address, symbol: r.stock?.ticker ?? r.token.symbol, name: r.stock?.company ?? r.token.name, imageUrl: r.token.imageUrl, score: r.score, grade: r.grade, at: Date.now() });
+
+function load(key: string): Saved[] {
+  try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; }
+}
+function store(key: string, list: Saved[], event: string) {
+  try { localStorage.setItem(key, JSON.stringify(list)); window.dispatchEvent(new Event(event)); } catch { /* storage unavailable */ }
 }
 
-/** The site is English-only, so verdicts are always written in English. */
-export function userLanguage(): string {
-  return "English";
-}
-
-type SampleFn = ((input: unknown, opts?: unknown) => Promise<{ text: string }>) | null;
-export type Verdict = { text: string; source: "ai" | "rules" };
-
-export async function verdict(report: Report): Promise<Verdict> {
-  const language = userLanguage();
-  if (IS_PREVIEW) {
-    try {
-      const host = (globalThis as unknown as { claude?: { use: (n: string) => Promise<SampleFn> } }).claude;
-      const sample = host ? await host.use("sample") : null;
-      if (sample) {
-        const res = await sample([{ role: "user", content: `${VERDICT_SYSTEM}\n\n${verdictPrompt(report, language)}` }], { cache: false });
-        if (res.text.trim()) return { text: res.text.trim(), source: "ai" };
-      }
-    } catch { /* fall back */ }
-    return { text: ruleVerdict(report, language), source: "rules" };
-  }
-  try {
-    const data = await json<{ verdict: string; source: "ai" | "rules" }>(
-      await fetch("/api/verdict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ report, language }) }),
-    );
-    return { text: data.verdict, source: data.source ?? "ai" };
-  } catch {
-    return { text: ruleVerdict(report, language), source: "rules" };
-  }
-}
-
-export type Recent = { address: string; symbol: string; name: string; score: number; grade: Report["grade"]; at: number };
-const RECENT_KEY = "outlaw:recent";
-export function loadRecent(): Recent[] {
-  try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch { return []; }
-}
-export function saveRecent(r: Report) {
-  try {
-    const next = [{ address: r.address, symbol: r.token.symbol, name: r.token.name, score: r.score, grade: r.grade, at: Date.now() }, ...loadRecent().filter((p) => p.address !== r.address)].slice(0, 10);
-    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event("outlaw:recent"));
-  } catch { /* storage unavailable */ }
-}
-
-export type DeployedToken = { address: string; name: string; symbol: string; grade: string | null; createdAt: string | null };
-export async function deployer(address: string): Promise<DeployedToken[]> {
-  if (IS_PREVIEW) return [];
-  return (await json<{ items: DeployedToken[] }>(await fetch(`/api/deployer?address=${encodeURIComponent(address)}`))).items;
-}
-
-export type Watch = { address: string; symbol: string; name: string; imageUrl?: string; score: number; grade: Report["grade"]; at: number };
-const WATCH_KEY = "outlaw:watch";
-export function loadWatch(): Watch[] {
-  try { return JSON.parse(localStorage.getItem(WATCH_KEY) || "[]"); } catch { return []; }
-}
-export function isWatched(address: string) { return loadWatch().some((w) => w.address === address.toLowerCase()); }
-export function toggleWatch(r: Report): boolean {
-  const list = loadWatch();
-  const on = list.some((w) => w.address === r.address);
-  const next = on ? list.filter((w) => w.address !== r.address) : [{ address: r.address, symbol: r.token.symbol, name: r.token.name, imageUrl: r.token.imageUrl, score: r.score, grade: r.grade, at: Date.now() }, ...list].slice(0, 50);
-  try { localStorage.setItem(WATCH_KEY, JSON.stringify(next)); window.dispatchEvent(new Event("outlaw:watch")); } catch { /* ignore */ }
+const RECENT = "outlaw:rh-recent";
+const WATCH = "outlaw:rh-watch";
+export const loadRecent = () => load(RECENT);
+export const saveRecent = (r: Research) => store(RECENT, [toSaved(r), ...load(RECENT).filter((p) => p.address !== r.address)].slice(0, 10), "outlaw:recent");
+export const loadWatch = () => load(WATCH);
+export const isWatched = (address: string) => load(WATCH).some((w) => w.address === address.toLowerCase());
+export function toggleWatch(r: Research): boolean {
+  const on = isWatched(r.address);
+  store(WATCH, on ? load(WATCH).filter((w) => w.address !== r.address) : [toSaved(r), ...load(WATCH)].slice(0, 50), "outlaw:watch");
   return !on;
 }
-export function removeWatch(address: string) {
-  try { localStorage.setItem(WATCH_KEY, JSON.stringify(loadWatch().filter((w) => w.address !== address))); window.dispatchEvent(new Event("outlaw:watch")); } catch { /* ignore */ }
-}
+export const removeWatch = (address: string) => store(WATCH, load(WATCH).filter((w) => w.address !== address), "outlaw:watch");

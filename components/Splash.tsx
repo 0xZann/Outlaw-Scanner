@@ -6,11 +6,11 @@ import Logo from "./Logo";
 const DURATION = 4500;
 const KEY = "outlaw:intro-seen";
 const LINES = [
-  "Connecting to Base mainnet",
-  "Loading GoPlus security engine",
-  "Arming honeypot simulator",
-  "Syncing trending pairs",
-  "Radar online",
+  "Connecting to Robinhood Chain",
+  "Indexing Stock Tokens",
+  "Loading pool data",
+  "Briefing the agent",
+  "Outlaw online",
 ];
 
 /** Full-screen intro shown once per browser session, 4.5 seconds. */
@@ -59,7 +59,7 @@ export default function Splash() {
         <h1 className="splash-word" aria-label="Outlaw">
           {"OUTLAW".split("").map((c, i) => <span key={i} style={{ animationDelay: `${600 + i * 90}ms` }}>{c}</span>)}
         </h1>
-        <p className="splash-tag">Token intelligence for Base</p>
+        <p className="splash-tag">Token intelligence for Robinhood Chain</p>
         <div className="splash-bar" aria-hidden><i style={{ transform: `scaleX(${progress})` }} /></div>
         <ul className="splash-log" aria-hidden>
           {LINES.slice(0, shown).map((l, i) => (

@@ -4,15 +4,15 @@ import Link from "next/link";
 import { usePageTitle } from "@/components/usePageTitle";
 
 const FAQ: [string, React.ReactNode][] = [
-  ["Which chain does Outlaw scan?", "Base mainnet (chain ID 8453). Paste any ERC-20 contract address on Base, or search by name or ticker."],
-  ["Do I need to connect a wallet?", "No. Outlaw only reads public data. You never connect a wallet, sign anything or approve anything."],
-  ["What is a honeypot?", "A token you can buy but can't sell, usually because the contract blocks sells or takes almost all of them as tax. Outlaw checks this by simulating a real buy and sell."],
-  ["How accurate is the score?", <>It combines four independent sources and a live simulation, which catches the most common traps. It can still miss new tricks, so read the findings, not just the number. See the <Link href="/methodology">methodology</Link>.</>],
-  ["Why does a token show 'Unknown' for some checks?", "A data source didn't answer or had no data for that token, often because it's brand new. The report's confidence level drops when that happens."],
-  ["Why is LP lock 'Clanker locker' or unknown?", "Clanker and Uniswap v4 launches keep liquidity in their own lock contracts rather than LP tokens, so standard LP lock checks can't always measure them."],
-  ["Where do Trending and New pairs come from?", "GeckoTerminal's trending and newest pools on Base, refreshed every minute, each with a quick GoPlus safety check."],
+  ["Which chain does Outlaw cover?", "Robinhood Chain mainnet (chain ID 4663), Robinhood's Ethereum Layer 2 built on Arbitrum. Type a ticker, a token name or paste a contract address."],
+  ["What are Stock Tokens?", "ERC-20 tokens issued by Robinhood Assets (Jersey) Limited that track shares and ETFs like TSLA, NVDA or SPY. They are debt securities and are not offered in the US, UK, Canada, Switzerland or the UAE."],
+  ["How does Outlaw spot a fake Stock Token?", "Anyone can name a token \"Tesla • Robinhood Token\". The agent checks the contract address against known Stock Tokens and compares the deployer with Robinhood's. A mismatch is flagged as an impersonation and scored Critical."],
+  ["Do I need to connect a wallet?", "No. Outlaw only reads public data. You never connect a wallet, sign or approve anything."],
+  ["What does the agent actually do?", "It reads the contract over RPC, pulls every pool from DexScreener, maps holders and checks the deployer on Blockscout, scores the risk, then writes a short brief. Every step is shown in the dossier."],
+  ["How accurate is the score?", <>It catches the common traps: impersonations, thin liquidity, whale-heavy supply, unverified or upgradeable contracts and the no-sells honeypot pattern. It can miss new tricks, so read the signals, not just the number. See the <Link href="/methodology">methodology</Link>.</>],
+  ["Where do Trending and New pairs come from?", "DexScreener pools on Robinhood Chain, ranked by 24h volume or by pool age, refreshed every minute."],
   ["Is this financial advice?", "No. Outlaw is an automated research tool. Always do your own research."],
-];
+]
 
 export default function Faq() {
   usePageTitle("FAQ");

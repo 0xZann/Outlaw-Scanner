@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Grade } from "@/lib/types.ts";
+import type { Grade } from "@/lib/robinhoodData.ts";
 
 export const GRADE_COLOR: Record<Grade | "Honeypot", string> = {
   Low: "#22c55e",

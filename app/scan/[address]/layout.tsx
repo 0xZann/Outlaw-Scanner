@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 
 export async function generateMetadata({ params }: { params: Promise<{ address: string }> }): Promise<Metadata> {
   const { address } = await params;
-  const short = `${address.slice(0, 6)}…${address.slice(-4)}`;
+  const q = decodeURIComponent(address);
+  const label = /^0x[0-9a-fA-F]{40}$/.test(q) ? `${q.slice(0, 6)}…${q.slice(-4)}` : q.toUpperCase().slice(0, 20);
   return {
-    title: `Scan ${short}`,
-    description: "Honeypot, tax, admin powers, liquidity and holder check for this Base token.",
-    twitter: { card: "summary_large_image" },
+    title: `${label} research`,
+    description: `Outlaw's agent dossier for ${label} on Robinhood Chain: issuer check, liquidity, holders, contract controls and a risk score.`,
   };
 }
 

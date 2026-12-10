@@ -1,22 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import TokenTable from "@/components/TokenTable";
+import RhTable from "@/components/RhTable";
 import { usePageTitle } from "@/components/usePageTitle";
 
 export default function Page() {
-  usePageTitle("New pairs on Base");
+  usePageTitle("New pairs on Robinhood Chain");
   return (
     <div className="wrap page">
       <div className="page-head">
-        <h1>New pairs on Base</h1>
-        <p className="muted">The newest pools on Base. Brand-new tokens carry the most risk, so scan before you touch anything.</p>
+        <p className="eyebrow"><span className="rh-dot" /> Robinhood Chain · 4663</p>
+        <h1>New <em className="serif-em">pairs</em></h1>
+        <p className="muted">The newest pools on Robinhood Chain. Fresh launches carry the most risk, so let the agent check before you trade.</p>
         <div className="seg" role="tablist">
-          <Link href="/trending" className="" role="tab" aria-selected={false}>Trending</Link>
-          <Link href="/new" className="on" role="tab" aria-selected={true}>New pairs</Link>
+          <Link href="/trending" className="" role="tab">Trending</Link>
+          <Link href="/new" className="on" role="tab">New pairs</Link>
+          <Link href="/stocks" className="" role="tab">Stock Tokens</Link>
         </div>
       </div>
-      <TokenTable kind="new" />
+      <RhTable kind="new" />
     </div>
   );
 }

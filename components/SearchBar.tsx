@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { IS_PREVIEW, isAddress, search, type Hit } from "@/lib/client.ts";
-import { usd } from "@/lib/analyze.ts";
+import { IS_PREVIEW, scanHref, search, type Hit } from "@/lib/client.ts";
+import { usd } from "./RhTable";
 import { TokenAvatar } from "./ui";
 
 export default function SearchBar({ size = "big", autoFocus }: { size?: "big" | "small"; autoFocus?: boolean }) {
@@ -19,25 +19,25 @@ export default function SearchBar({ size = "big", autoFocus }: { size?: "big" | 
     clearTimeout(timer.current);
     setHint(undefined);
     const v = q.trim();
-    if (v.length < 2 || v.startsWith("0x")) { setHits([]); return; }
+    if (v.length < 2 || v.startsWith("0x")) { setHits([]); setOpen(false); return; }
     timer.current = setTimeout(async () => {
       try {
         const r = await search(v);
         setHits(r); setActive(0); setOpen(true);
-        if (!r.length) setHint(IS_PREVIEW ? "Name search runs on the full site. Paste any address to see the sample report." : "No Base tokens found by that name.");
+        if (!r.length) setHint(IS_PREVIEW ? "Name search runs on the full site. Press Scan to open a sample dossier." : "No live match yet. Press Scan and the agent will dig.");
       } catch { setHits([]); }
     }, 280);
     return () => clearTimeout(timer.current);
   }, [q]);
 
-  const go = (address: string) => { setOpen(false); router.push(`/scan/${address.toLowerCase()}`); };
+  const go = (h: Hit) => { setOpen(false); router.push(scanHref(h)); };
 
   function submit(e?: React.FormEvent) {
     e?.preventDefault();
     const v = q.trim();
-    if (isAddress(v)) go(v);
-    else if (hits[active]) go(hits[active].address);
-    else setHint("Paste a full 0x… contract address, or type a token name or ticker.");
+    if (!v) return;
+    if (open && hits[active]) go(hits[active]);
+    else { setOpen(false); router.push(`/scan/${encodeURIComponent(v.replace(/^\$/, ""))}`); }
   }
 
   function onKey(e: React.KeyboardEvent) {
@@ -57,8 +57,8 @@ export default function SearchBar({ size = "big", autoFocus }: { size?: "big" | 
           onKeyDown={onKey}
           onFocus={() => hits.length && setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
-          placeholder="Paste a Base token address, or search by name"
-          aria-label="Token address or name"
+          placeholder="TSLA, a meme name, or a 0x… address"
+          aria-label="Ticker, token name or contract address"
           spellCheck={false}
           autoComplete="off"
           autoFocus={autoFocus}
@@ -69,10 +69,10 @@ export default function SearchBar({ size = "big", autoFocus }: { size?: "big" | 
         <ul className="hits" role="listbox">
           {hits.map((h, i) => (
             <li key={h.address}>
-              <button type="button" className={i === active ? "on" : ""} onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => go(h.address)}>
+              <button type="button" className={i === active ? "on" : ""} onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => go(h)}>
                 <TokenAvatar src={h.imageUrl} symbol={h.symbol} address={h.address} size={28} />
                 <b>{h.symbol}</b><span>{h.name}</span>
-                <em>{usd(h.liquidity)} liq</em>
+                <em>{h.stock ? "Stock Token" : `${usd(h.liquidity)} liq`}</em>
               </button>
             </li>
           ))}

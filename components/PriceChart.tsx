@@ -3,7 +3,7 @@
 import { IS_PREVIEW } from "@/lib/client.ts";
 
 /** Live price chart embedded from DexScreener for the token's main pair. */
-export default function PriceChart({ pair, chain = "base" }: { pair: string | null; chain?: string }) {
+export default function PriceChart({ pair, chain = "robinhood" }: { pair: string | null; chain?: string }) {
   if (!pair) return null;
   return (
     <section className="panel chart rise" style={{ animationDelay: "500ms" }}>

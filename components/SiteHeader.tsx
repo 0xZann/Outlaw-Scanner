@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
-import { loadRecent, type Recent } from "@/lib/client.ts";
+import { loadRecent, type Saved } from "@/lib/client.ts";
 import { GRADE_COLOR } from "./ui";
 import { NAV } from "@/lib/nav.ts";
 
@@ -14,7 +14,7 @@ export default function SiteHeader() {
   const path = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [recent, setRecent] = useState<Recent[]>([]);
+  const [recent, setRecent] = useState<Saved[]>([]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -41,9 +41,9 @@ export default function SiteHeader() {
       <header className={`topbar ${scrolled || open ? "scrolled" : ""}`}>
         <Link className="brand" href="/" aria-label="Outlaw home"><Logo size={34} /><span>Outlaw</span></Link>
         <nav className="navlinks" aria-label="Main">
-          {NAV.map((n) => <Link key={n.href} href={n.href} className={active(n.href) ? "on" : ""}>{n.label}</Link>)}
+          {NAV.slice(0, 5).map((n) => <Link key={n.href} href={n.href} className={active(n.href) ? "on" : ""}>{n.label}</Link>)}
         </nav>
-        <span className="chain-pill" title="Scanning Base mainnet"><i /> Base</span>
+        <span className="chain-pill" title="Robinhood Chain mainnet, chain 4663"><i /> Robinhood</span>
         <button type="button" className={`burger ${open ? "x" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="drawer" onClick={() => setOpen((o) => !o)}>
           <span /><span /><span />
         </button>
@@ -64,7 +64,7 @@ export default function SiteHeader() {
             <ul>
               {recent.slice(0, 5).map((r) => (
                 <li key={r.address}>
-                  <Link href={`/scan/${r.address}`} tabIndex={open ? 0 : -1}>
+                  <Link href={`/scan/${r.key}`} tabIndex={open ? 0 : -1}>
                     <b>${r.symbol}</b><span>{r.name}</span><em style={{ background: GRADE_COLOR[r.grade] }}>{r.score}</em>
                   </Link>
                 </li>
@@ -72,7 +72,7 @@ export default function SiteHeader() {
             </ul>
           )}
         </div>
-        <p className="drawer-note">No wallet needed. Outlaw only reads public data. Not financial advice.</p>
+        <p className="drawer-note">No wallet needed. Outlaw only reads public data on Robinhood Chain. Not financial advice.</p>
       </aside>
     </>
   );
