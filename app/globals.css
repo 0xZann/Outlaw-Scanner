@@ -456,7 +456,7 @@ h1, h2, h3 { line-height: 1.1; text-wrap: balance; margin: 0; letter-spacing: -.
 /* ==========================================================================
    v3: 3D scene, editorial hero, two desks, Robinhood agent
    ========================================================================== */
-.scene3d { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+.scene3d { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
 .scene3d.on { opacity: 1; }
 .scene3d canvas { display: block; width: 100% !important; height: 100% !important; }
 .scene3d::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 0%, transparent 55%, rgba(3, 7, 5, .75)); }

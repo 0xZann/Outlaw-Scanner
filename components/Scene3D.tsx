@@ -45,13 +45,13 @@ export default function Scene3D() {
       const low = window.innerWidth < 900 || (nav.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4;
       let renderer: import("three").WebGLRenderer;
       try {
-        renderer = new THREE.WebGLRenderer({ antialias: !low, alpha: true, powerPreference: "high-performance" });
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
       } catch {
         el.classList.add("no-webgl");
         return;
       }
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 1.25 : 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NeutralToneMapping;
       renderer.toneMappingExposure = 0.95;
@@ -139,8 +139,12 @@ export default function Scene3D() {
       };
       window.addEventListener("pointermove", onMove, { passive: true });
 
+      // Size to the host (100lvh), and ignore the height jitter of mobile address bars showing and hiding.
+      let sizeW = 0, sizeH = 0;
       const resize = () => {
-        const w = window.innerWidth, h = window.innerHeight;
+        const w = el.clientWidth || window.innerWidth, h = el.clientHeight || window.innerHeight;
+        if (w === sizeW && Math.abs(h - sizeH) < 160) return;
+        sizeW = w; sizeH = h;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
@@ -150,14 +154,14 @@ export default function Scene3D() {
 
       const cur: Framing = { ...((window as unknown as { __OUTLAW_FRAMING?: Framing }).__OUTLAW_FRAMING ?? HERO) };
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3();
-      let raf = 0, last = performance.now(), t = 0, visible = true;
+      let raf = 0, last = performance.now(), t = 0, visible = true, smooth = 0;
 
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
         if (!visible) return;
-        // Cap the frame rate: 30 fps on light devices, and 20 fps once the hero has scrolled away.
-        const away = window.scrollY > window.innerHeight * 1.2;
-        const minGap = away ? 50 : low ? 33 : 0;
+        // Cap the frame rate: 30 fps on light devices, and 30 fps on desktop once the hero has scrolled away.
+        const away = window.scrollY > sizeH * 1.2;
+        const minGap = low || away ? 30 : 0;
         if (now - last < minGap) return;
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
@@ -169,13 +173,15 @@ export default function Scene3D() {
         const k = 1 - Math.pow(0.02, dt);
         (Object.keys(cur) as (keyof Framing)[]).forEach((key) => (cur[key] += (goal[key] - cur[key]) * k));
 
-        const scroll = Math.min(1.6, window.scrollY / Math.max(1, window.innerHeight));
+        const target = Math.min(1.6, window.scrollY / Math.max(1, sizeH));
+        smooth += (target - smooth) * (1 - Math.pow(0.0005, dt));
+        const scroll = smooth;
         pointer.x += (pointer.tx - pointer.x) * 0.05;
         pointer.y += (pointer.ty - pointer.y) * 0.05;
 
-        mark.position.set(cur.x - scroll * 0.6, cur.y + scroll * 1.6 + Math.sin(t * 0.8) * 0.08, cur.z - scroll * 2.2);
+        mark.position.set(cur.x - scroll * 0.3, cur.y + scroll * 1.4 + Math.sin(t * 0.8) * 0.08, cur.z - scroll * 0.8);
         mark.scale.setScalar(cur.scale);
-        mark.rotation.set(-0.25 + pointer.y * 0.25 + scroll * 0.5, -0.55 + Math.sin(t * 0.35) * 0.35 + pointer.x * 0.45 + scroll * 1.2, 0.08);
+        mark.rotation.set(-0.25 + pointer.y * 0.25 + scroll * 0.35, -0.55 + Math.sin(t * 0.35) * 0.35 + pointer.x * 0.45 + scroll * 0.8, 0.08);
         shard.position.x = sc.x + 0.12 + Math.sin(t * 1.3) * 0.06;
         shard.position.y = sc.y + 0.1 + Math.cos(t * 1.1) * 0.06;
         shard.rotation.z = t * 0.6;
@@ -185,7 +191,7 @@ export default function Scene3D() {
 
         seeds.forEach((sd, i) => {
           const y = ((sd.y + t * sd.v + 11) % 22) - 11;
-          p3.set(sd.x, y, sd.z - scroll * 1.5);
+          p3.set(sd.x, y, sd.z - scroll * 0.8);
           e3.set(t * sd.w + sd.r, sd.r + t * 0.3 * sd.w, 0);
           q.setFromEuler(e3);
           s3.setScalar(sd.s);
@@ -195,8 +201,8 @@ export default function Scene3D() {
         field.instanceMatrix.needsUpdate = true;
         grid.position.z = (t * 0.6) % 1;
 
-        camera.position.set(pointer.x * 0.6, -pointer.y * 0.35 - scroll * 0.6, 11);
-        camera.lookAt(0, -scroll * 0.4, 0);
+        camera.position.set(pointer.x * 0.6, -pointer.y * 0.35 - scroll * 0.3, 11);
+        camera.lookAt(0, -scroll * 0.2, 0);
         renderer.render(scene, camera);
       };
       raf = requestAnimationFrame(frame);
