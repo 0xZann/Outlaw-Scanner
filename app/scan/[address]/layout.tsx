@@ -9,12 +9,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (stock) {
     const title = `${stock.company} (${stock.ticker}) Robinhood Stock Token: risk score & research`;
     const description = `Is ${stock.ticker} on Robinhood Chain real? Outlaw's agent checks the official ${stock.company} Stock Token contract, its pools, liquidity, holders and contract controls, and flags fake copies.`;
-    return { title, description, alternates: { canonical: `/scan/${stock.ticker}` }, openGraph: { title, description, url: `/scan/${stock.ticker}` }, twitter: { title, description } };
+    return { title, description, alternates: { canonical: `/scan/${stock.ticker}` }, openGraph: { title, description, url: `/scan/${stock.ticker}` }, twitter: { card: "summary_large_image", site: "@tryoutlaw", title, description } };
   }
   const label = /^0x[0-9a-fA-F]{40}$/.test(q) ? `${q.slice(0, 6)}…${q.slice(-4)}` : q.toUpperCase().slice(0, 20);
   const title = `${label} risk report on Robinhood Chain`;
   const description = `Outlaw's agent dossier for ${label} on Robinhood Chain: issuer check, liquidity, holders, contract controls and a 0-100 risk score.`;
-  return { title, description, openGraph: { title, description }, twitter: { title, description } };
+  return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", site: "@tryoutlaw", title, description } };
 }
 
 /** Server-rendered context for Stock Token pages, so search engines (and readers) get real content. */
