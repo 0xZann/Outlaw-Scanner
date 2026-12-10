@@ -1,4 +1,4 @@
-import { STOCKS, type Research, type RhRow } from "./robinhoodData.ts";
+import { STOCKS, stockLogo, type Research, type RhRow } from "./robinhoodData.ts";
 
 /** Sample data for the hosted preview build only (no server there). */
 const H = 3_600_000;
@@ -14,7 +14,7 @@ export function rhSampleRows(kind: "stocks" | "tokens"): RhRow[] {
   if (kind === "stocks") {
     return STOCKS.slice(0, 14).map((s, i) => {
       const [p, c, v, l] = STOCK_PX[s.ticker] ?? [50 + i * 7.3, (i % 3) - 1, 2_000 + i * 900, 150_000 + i * 40_000];
-      return { address: s.address, name: `${s.company} • Robinhood Token`, symbol: s.ticker, priceUsd: p, change1h: c / 4, change24h: c, volume24h: v, liquidity: l, fdv: null, buys24h: 120 + i * 13, sells24h: 110 + i * 11, pools: 2 + (i % 4), dex: "uniswap", pair: s.address, createdAt: now - 160 * 24 * H, stock: { ticker: s.ticker, company: s.company } };
+      return { address: s.address, name: `${s.company} • Robinhood Token`, symbol: s.ticker, imageUrl: stockLogo(s.ticker), priceUsd: p, change1h: c / 4, change24h: c, volume24h: v, liquidity: l, fdv: null, buys24h: 120 + i * 13, sells24h: 110 + i * 11, pools: 2 + (i % 4), dex: "uniswap", pair: s.address, createdAt: now - 160 * 24 * H, stock: { ticker: s.ticker, company: s.company } };
     }).sort((a, b) => (b.volume24h ?? 0) - (a.volume24h ?? 0));
   }
   const memes: [string, string, number, number, number, number, number][] = [
@@ -39,7 +39,7 @@ export function rhSampleResearch(q: string): Research {
   const [p, c, v, l] = STOCK_PX[stock.ticker] ?? [100, 0.4, 20_000, 500_000];
   return {
     query: q, address: stock.address, kind: "stock", official: true, stock: { ticker: stock.ticker, company: stock.company },
-    token: { name: `${stock.company} • Robinhood Token`, symbol: stock.ticker, decimals: 18, totalSupply: 18_240.5 },
+    token: { name: `${stock.company} • Robinhood Token`, symbol: stock.ticker, decimals: 18, totalSupply: 18_240.5, imageUrl: stockLogo(stock.ticker) },
     market: { priceUsd: p, change1h: c / 4, change24h: c, volume24h: v, liquidity: l, fdv: null, buys24h: 412, sells24h: 389, ageHours: 3800, spreadPct: 0.42,
       pools: [{ dex: "uniswap v3", pair: "0x1", quote: "USDG", liquidity: l * 0.7, priceUsd: p, volume24h: v * 0.8 }, { dex: "uniswap v4", pair: "0x2", quote: "WETH", liquidity: l * 0.3, priceUsd: p * 1.004, volume24h: v * 0.2 }] },
     contract: { verified: true, proxy: true, creator: "0x9f3a…c210", owner: null, renounced: null, holders: 4_812, top10Pct: 22.4 },

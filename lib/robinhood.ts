@@ -1,7 +1,7 @@
 import "server-only";
 import { createPublicClient, defineChain, getAddress, http, parseAbi } from "viem";
 import { cached } from "./guard.ts";
-import { findStock, RH, STOCKS, type AgentStep, type Research, type RhRow } from "./robinhoodData.ts";
+import { dexLogo, findStock, RH, STOCKS, stockLogo, type AgentStep, type Research, type RhRow } from "./robinhoodData.ts";
 import { assess, gradeOf } from "./rhScore.ts";
 export { parseBrief, RESEARCH_SYSTEM, ruleBrief } from "./rhScore.ts";
 
@@ -101,7 +101,8 @@ function rowsFromPairs(pairs: any[]): RhRow[] {
       },
     });
   }
-  return [...by.values()].map((v) => v.row);
+  // Stock Tokens show the company's logo; other tokens fall back to DexScreener's CDN image.
+  return [...by.values()].map(({ row }) => ({ ...row, imageUrl: row.stock ? stockLogo(row.stock.ticker) ?? row.imageUrl : row.imageUrl ?? dexLogo(row.address) }));
 }
 
 async function pairsForTokens(addresses: string[]): Promise<any[]> {
@@ -130,7 +131,7 @@ export function listStocks(): Promise<RhRow[]> {
     const rows = rowsFromPairs([...direct, ...found]).filter((r) => r.stock);
     const seen = new Set(rows.map((r) => r.address));
     // Listed stocks with no pool yet still appear so the list is complete.
-    for (const s of STOCKS) if (!seen.has(s.address)) rows.push({ address: s.address, name: `${s.company} • Robinhood Token`, symbol: s.ticker, priceUsd: null, change1h: null, change24h: null, volume24h: null, liquidity: null, fdv: null, buys24h: null, sells24h: null, pools: 0, dex: null, pair: "", createdAt: null, stock: { ticker: s.ticker, company: s.company } });
+    for (const s of STOCKS) if (!seen.has(s.address)) rows.push({ address: s.address, name: `${s.company} • Robinhood Token`, symbol: s.ticker, imageUrl: stockLogo(s.ticker), priceUsd: null, change1h: null, change24h: null, volume24h: null, liquidity: null, fdv: null, buys24h: null, sells24h: null, pools: 0, dex: null, pair: "", createdAt: null, stock: { ticker: s.ticker, company: s.company } });
     return rows.sort((a, b) => (b.volume24h ?? -1) - (a.volume24h ?? -1));
   });
 }
@@ -279,7 +280,7 @@ async function researchFresh(query: string): Promise<Omit<Research, "brief" | "b
 
   return {
     query, address, kind, official, stock,
-    token: { name, symbol, decimals, totalSupply, imageUrl: row?.imageUrl },
+    token: { name, symbol, decimals, totalSupply, imageUrl: stock ? stockLogo(stock.ticker) ?? row?.imageUrl : row?.imageUrl ?? dexLogo(address) },
     market, contract, signals, score,
     grade: gradeOf(score),
     steps,
@@ -297,6 +298,6 @@ export async function searchTokens(q: string): Promise<Hit[]> {
   const stock = findStock(v);
   const rows = rowsFromPairs(await searchPairs(v)).sort((a, b) => (b.liquidity ?? 0) - (a.liquidity ?? 0)).slice(0, 8);
   const hits: Hit[] = rows.map((r) => ({ address: r.address, name: r.stock ? r.stock.company : r.name, symbol: r.stock ? r.stock.ticker : r.symbol, liquidity: r.liquidity, imageUrl: r.imageUrl, stock: r.stock?.ticker }));
-  if (stock && !hits.some((h) => h.address === stock.address)) hits.unshift({ address: stock.address, name: stock.company, symbol: stock.ticker, liquidity: null, stock: stock.ticker });
+  if (stock && !hits.some((h) => h.address === stock.address)) hits.unshift({ address: stock.address, name: stock.company, symbol: stock.ticker, liquidity: null, stock: stock.ticker, imageUrl: stockLogo(stock.ticker) });
   return hits;
 }

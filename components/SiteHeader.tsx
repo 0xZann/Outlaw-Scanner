@@ -43,7 +43,7 @@ export default function SiteHeader() {
         <nav className="navlinks" aria-label="Main">
           {NAV.slice(0, 5).map((n) => <Link key={n.href} href={n.href} className={active(n.href) ? "on" : ""}>{n.label}</Link>)}
         </nav>
-        <span className="chain-pill" title="Robinhood Chain mainnet, chain 4663"><i /> Robinhood</span>
+        <span className="chain-pill" title="Robinhood Chain mainnet, chain 4663"><img src="/robinhood.png" alt="" width={18} height={18} /> Robinhood</span>
         <button type="button" className={`burger ${open ? "x" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="drawer" onClick={() => setOpen((o) => !o)}>
           <span /><span /><span />
         </button>

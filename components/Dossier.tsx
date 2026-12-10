@@ -5,7 +5,7 @@ import PriceChart from "./PriceChart";
 import { usd } from "./RhTable";
 import { Change, GRADE_COLOR, price, short, TokenAvatar } from "./ui";
 import { isWatched, toggleWatch } from "@/lib/client.ts";
-import type { Research } from "@/lib/robinhoodData.ts";
+import { RH_LOGO, type Research } from "@/lib/robinhoodData.ts";
 
 export default function Dossier({ r, onRescan }: { r: Research; onRescan?: () => void }) {
   const [watching, setWatching] = useState(false);
@@ -18,7 +18,7 @@ export default function Dossier({ r, onRescan }: { r: Research; onRescan?: () =>
   return (
     <article className="dossier">
       <header className="d-head panel">
-        <TokenAvatar src={r.token.imageUrl} symbol={r.token.symbol} address={r.address} size={56} />
+        <TokenAvatar src={r.token.imageUrl} fallback={r.kind === "stock" ? RH_LOGO : undefined} stock={r.kind === "stock"} symbol={r.token.symbol} address={r.address} size={56} />
         <div className="d-id">
           <p className="eyebrow">{r.kind === "stock" ? "Robinhood Stock Token" : r.official === false ? "Impersonation warning" : "Community token"} · Robinhood Chain</p>
           <h2>{r.token.name} <span>${r.token.symbol}</span></h2>

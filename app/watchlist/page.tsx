@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePageTitle } from "@/components/usePageTitle";
+import { RH_LOGO } from "@/lib/robinhoodData.ts";
 import { GradeBadge, TokenAvatar, ago } from "@/components/ui";
 import { loadWatch, removeWatch, type Saved } from "@/lib/client.ts";
 
@@ -28,7 +29,7 @@ export default function WatchlistPage() {
           {list.map((w) => (
             <li key={w.address} className="panel">
               <Link href={`/scan/${w.key}`} className="tok">
-                <TokenAvatar src={w.imageUrl} symbol={w.symbol} address={w.address} size={40} />
+                <TokenAvatar src={w.imageUrl} fallback={w.key !== w.address ? RH_LOGO : undefined} stock={w.key !== w.address} symbol={w.symbol} address={w.address} size={40} />
                 <span><b>${w.symbol}</b><small>{w.name}</small></span>
               </Link>
               <GradeBadge grade={w.grade} small />

@@ -25,7 +25,7 @@ export default function SiteFooter() {
           <ul>{SOURCES.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}</ul>
         </div>
       </div>
-      <p className="foot-legal">Outlaw is an independent tool. Scores are automated and can be wrong; a low score is not a guarantee of safety. Nothing here is financial advice.</p>
+      <p className="foot-legal">Outlaw is an independent tool. Scores are automated and can be wrong; a low score is not a guarantee of safety. Nothing here is financial advice. Robinhood and the feather logo are trademarks of Robinhood Markets, Inc.; Outlaw is an independent project and is not affiliated with or endorsed by Robinhood.</p>
     </footer>
   );
 }

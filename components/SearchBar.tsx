@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { IS_PREVIEW, scanHref, search, type Hit } from "@/lib/client.ts";
 import { usd } from "./RhTable";
 import { TokenAvatar } from "./ui";
+import { RH_LOGO } from "@/lib/robinhoodData.ts";
 
 export default function SearchBar({ size = "big", autoFocus }: { size?: "big" | "small"; autoFocus?: boolean }) {
   const router = useRouter();
@@ -70,7 +71,7 @@ export default function SearchBar({ size = "big", autoFocus }: { size?: "big" | 
           {hits.map((h, i) => (
             <li key={h.address}>
               <button type="button" className={i === active ? "on" : ""} onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => go(h)}>
-                <TokenAvatar src={h.imageUrl} symbol={h.symbol} address={h.address} size={28} />
+                <TokenAvatar src={h.imageUrl} fallback={h.stock ? RH_LOGO : undefined} stock={!!h.stock} symbol={h.symbol} address={h.address} size={28} />
                 <b>{h.symbol}</b><span>{h.name}</span>
                 <em>{h.stock ? "Stock Token" : `${usd(h.liquidity)} liq`}</em>
               </button>

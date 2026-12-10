@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ago, Change, price, TokenAvatar } from "./ui";
 import { rhList, scanHref, type ListKind } from "@/lib/client.ts";
-import type { RhRow } from "@/lib/robinhoodData.ts";
+import { RH_LOGO, type RhRow } from "@/lib/robinhoodData.ts";
 
 export const usd = (n: number | null) => (n === null ? "–" : n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}K` : `$${n.toFixed(0)}`);
 
@@ -45,7 +45,7 @@ export default function RhTable({ kind, limit = 50 }: { kind: ListKind; limit?: 
                   <td className="c-rank mono">{i + 1}</td>
                   <td className="c-tok">
                     <span className="tok">
-                      <TokenAvatar src={r.imageUrl} symbol={r.symbol} address={r.address} size={34} />
+                      <TokenAvatar src={r.imageUrl} fallback={r.stock ? RH_LOGO : undefined} stock={!!r.stock} symbol={r.symbol} address={r.address} size={34} />
                       <span><b>{r.stock ? r.stock.ticker : `$${r.symbol}`}</b><small>{r.stock ? r.stock.company : r.name}</small></span>
                     </span>
                   </td>

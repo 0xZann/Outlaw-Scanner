@@ -37,7 +37,7 @@ export default function Home() {
     <>
       <section className="hero3">
         <div className="wrap hero3-inner">
-          <p className="eyebrow"><span className="rh-dot" /> Token intelligence · Robinhood Chain</p>
+          <p className="eyebrow"><img className="rh-badge" src="/robinhood.png" alt="" width={18} height={18} /> Token intelligence · Robinhood Chain</p>
           <h1>Scan it before <em>you ape it.</em></h1>
           <p className="lede">Outlaw&apos;s agent researches any token on Robinhood Chain, from official Stock Tokens to fresh memes, and tells you straight what it found.</p>
           <SearchBar />

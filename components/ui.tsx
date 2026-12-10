@@ -75,13 +75,15 @@ export function Identicon({ seed, size }: { seed: string; size: number }) {
   );
 }
 
-export function TokenAvatar({ src, symbol, address, size = 36 }: { src?: string; symbol: string; address?: string; size?: number }) {
-  const [broken, setBroken] = useState(false);
-  const showImg = !!src && !broken;
+/** Token logo with a fallback chain: src, then fallback (e.g. the Robinhood mark for Stock Tokens), then a generated pattern. */
+export function TokenAvatar({ src, fallback, symbol, address, size = 36, stock }: { src?: string; fallback?: string; symbol: string; address?: string; size?: number; stock?: boolean }) {
+  const list = [src, fallback].filter((x): x is string => !!x);
+  const [i, setI] = useState(0);
+  const cur = list[i];
   return (
-    <span className="avatar" style={{ width: size, height: size }} title={symbol} aria-hidden>
+    <span className={`avatar${stock && i === 0 ? " stock" : ""}`} style={{ width: size, height: size }} title={symbol} aria-hidden>
       <Identicon seed={address || symbol} size={size} />
-      {showImg && <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />}
+      {cur && <img key={cur} src={cur} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setI((n) => n + 1)} onLoad={(e) => { if (e.currentTarget.naturalWidth < 24 && i + 1 < list.length) setI((n) => n + 1); }} />}
     </span>
   );
 }
