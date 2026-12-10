@@ -40,15 +40,18 @@ export default function Scene3D() {
       const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
       if (disposed) return;
 
+      // Phones and weak machines get a lighter scene: lower resolution, no MSAA, fewer shards, 30 fps.
+      const nav = navigator as Navigator & { deviceMemory?: number };
+      const low = window.innerWidth < 900 || (nav.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4;
       let renderer: import("three").WebGLRenderer;
       try {
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer = new THREE.WebGLRenderer({ antialias: !low, alpha: true, powerPreference: "high-performance" });
       } catch {
         el.classList.add("no-webgl");
         return;
       }
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 1.25 : 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NeutralToneMapping;
       renderer.toneMappingExposure = 0.95;
@@ -68,7 +71,7 @@ export default function Scene3D() {
       const ringShape = new THREE.Shape(RING.map(toV));
       const coreShape = new THREE.Shape(hex(32, 32, 6.5).map(toV));
       const shardShape = new THREE.Shape(hex(57.2, 14.4, 4.8).map(toV));
-      const ext = (depth: number, bevel: number) => ({ depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 1 });
+      const ext = (depth: number, bevel: number) => ({ depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: low ? 2 : 4, curveSegments: 1 });
 
       const ringMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.72, metalness: 0.05, roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.3, envMapIntensity: 0.3 });
       const coreMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.4, metalness: 0.1, roughness: 0.18, clearcoat: 1 });
@@ -94,7 +97,7 @@ export default function Scene3D() {
       scene.add(mark);
 
       // ---- token shards field ----
-      const COUNT = window.innerWidth < 700 ? 90 : 180;
+      const COUNT = low ? 45 : 140;
       const prism = new THREE.CylinderGeometry(0.12, 0.12, 0.05, 6);
       prism.rotateX(Math.PI / 2);
       const fieldMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.5, roughness: 0.35, transparent: true, opacity: 0.9 });
@@ -152,6 +155,10 @@ export default function Scene3D() {
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
         if (!visible) return;
+        // Cap the frame rate: 30 fps on light devices, and 20 fps once the hero has scrolled away.
+        const away = window.scrollY > window.innerHeight * 1.2;
+        const minGap = away ? 50 : low ? 33 : 0;
+        if (now - last < minGap) return;
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         t += reduce ? 0 : dt;

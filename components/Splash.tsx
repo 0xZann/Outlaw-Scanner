@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
 
-const DURATION = 4500;
+const DURATION = 1600;
 const KEY = "outlaw:intro-seen";
 const LINES = [
   "Connecting to Robinhood Chain",
@@ -13,7 +13,7 @@ const LINES = [
   "Outlaw online",
 ];
 
-/** Full-screen intro shown once per browser session, 4.5 seconds. */
+/** Full-screen intro shown once per browser session, 1.6 seconds. */
 export default function Splash() {
   const [state, setState] = useState<"off" | "on" | "leaving">("off");
   const [progress, setProgress] = useState(0);
@@ -24,7 +24,7 @@ export default function Splash() {
     if (seen) return;
     try { sessionStorage.setItem(KEY, "1"); } catch { /* ignore */ }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const total = reduced ? 1200 : DURATION;
+    const total = reduced ? 700 : DURATION;
     setState("on");
     document.documentElement.classList.add("intro-lock");
     const start = performance.now();
@@ -36,7 +36,7 @@ export default function Splash() {
     };
     raf = requestAnimationFrame(tick);
     const leave = setTimeout(() => setState("leaving"), total);
-    const done = setTimeout(() => { setState("off"); document.documentElement.classList.remove("intro-lock"); }, total + 650);
+    const done = setTimeout(() => { setState("off"); document.documentElement.classList.remove("intro-lock"); }, total + 420);
     return () => { cancelAnimationFrame(raf); clearTimeout(leave); clearTimeout(done); document.documentElement.classList.remove("intro-lock"); };
   }, []);
 
@@ -57,7 +57,7 @@ export default function Splash() {
           <div className="splash-logo"><Logo size={88} /></div>
         </div>
         <h1 className="splash-word" aria-label="Outlaw">
-          {"OUTLAW".split("").map((c, i) => <span key={i} style={{ animationDelay: `${600 + i * 90}ms` }}>{c}</span>)}
+          {"OUTLAW".split("").map((c, i) => <span key={i} style={{ animationDelay: `${150 + i * 45}ms` }}>{c}</span>)}
         </h1>
         <p className="splash-tag">Token intelligence for Robinhood Chain</p>
         <div className="splash-bar" aria-hidden><i style={{ transform: `scaleX(${progress})` }} /></div>
